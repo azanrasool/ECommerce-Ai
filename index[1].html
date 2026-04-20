@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECommerce AI — SEO Listing Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #18181f;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0eeff;
+    --text2: #9490b0;
+    --text3: #5a5675;
+    --accent: #7c5cfc;
+    --accent2: #a78bfa;
+    --accent3: #c4b5fd;
+    --teal: #2dd4bf;
+    --amber: #fbbf24;
+    --coral: #fb7185;
+    --green: #4ade80;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(124,92,252,0.12) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -200px; right: -200px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(45,212,191,0.07) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 18px; letter-spacing: -0.02em;
+    text-decoration: none; color: var(--text);
+  }
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--teal) 100%);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo span { color: var(--accent2); }
+  .header-badge {
+    font-size: 11px; font-weight: 500;
+    background: rgba(124,92,252,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(124,92,252,0.3);
+    padding: 4px 12px; border-radius: 99px;
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 900px; margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+    position: relative; z-index: 1;
+  }
+
+  /* HERO */
+  .hero { text-align: center; margin-bottom: 3rem; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 500;
+    background: rgba(45,212,191,0.1);
+    color: var(--teal);
+    border: 1px solid rgba(45,212,191,0.2);
+    padding: 5px 14px; border-radius: 99px;
+    margin-bottom: 1.25rem;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .hero-tag::before { content: '●'; font-size: 8px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .hero h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.1; letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent2); }
+  .hero p {
+    font-size: 16px; color: var(--text2); line-height: 1.7;
+    max-width: 520px; margin: 0 auto;
+  }
+
+  /* FORM CARD */
+  .form-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .form-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--teal), var(--accent));
+    background-size: 200% 100%;
+    animation: shimmer 3s linear infinite;
+  }
+  @keyframes shimmer { 0%{background-position:100% 0} 100%{background-position:-100% 0} }
+
+  .form-label {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text3);
+    margin-bottom: 8px; display: block;
+  }
+  .form-group { margin-bottom: 1.25rem; }
+
+  .product-input-wrap {
+    display: flex; gap: 0;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .product-input-wrap:focus-within { border-color: var(--accent); }
+  .product-input-wrap input {
+    flex: 1; background: transparent; border: none; outline: none;
+    padding: 14px 16px; font-size: 15px; color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .product-input-wrap input::placeholder { color: var(--text3); }
+
+  .selects-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-bottom: 1.25rem;
+  }
+  @media(max-width:520px) { .selects-row { grid-template-columns: 1fr; } }
+
+  .select-wrap {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    overflow: hidden;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .select-wrap:focus-within { border-color: var(--accent); }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text3); pointer-events: none; font-size: 13px;
+  }
+  .select-wrap select {
+    width: 100%; background: transparent; border: none; outline: none;
+    padding: 13px 36px 13px 16px; font-size: 14px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; cursor: pointer;
+    appearance: none; -webkit-appearance: none;
+  }
+  .select-wrap select option { background: #1a1a24; color: var(--text); }
+
+  .api-row {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(124,92,252,0.06);
+    border: 1px solid rgba(124,92,252,0.15);
+    border-radius: var(--radius); padding: 12px 16px;
+    margin-bottom: 1.25rem;
+  }
+  .api-row input {
+    flex: 1; background: transparent; border: none; outline: none;
+    font-size: 13px; color: var(--text2); font-family: 'DM Sans', sans-serif;
+  }
+  .api-row input::placeholder { color: var(--text3); }
+  .api-row .key-icon { color: var(--accent2); font-size: 15px; flex-shrink: 0; }
+  .api-row small { font-size: 11px; color: var(--text3); }
+
+  .tone-grid {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .tone-btn {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 99px; padding: 7px 16px;
+    font-size: 12px; font-weight: 500; color: var(--text2);
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tone-btn:hover { border-color: var(--border2); color: var(--text); }
+  .tone-btn.active {
+    background: rgba(124,92,252,0.15);
+    border-color: rgba(124,92,252,0.4);
+    color: var(--accent3);
+  }
+
+  .generate-btn {
+    width: 100%; padding: 16px;
+    background: linear-gradient(135deg, var(--accent), #9d7dfd);
+    border: none; border-radius: var(--radius); cursor: pointer;
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+    color: #fff; letter-spacing: 0.02em;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s; position: relative; overflow: hidden;
+    margin-top: 1rem;
+  }
+  .generate-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(124,92,252,0.35); }
+  .generate-btn:active { transform: translateY(0); }
+  .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+  .generate-btn .btn-glow {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: translateX(-100%);
+  }
+  .generate-btn:not(:disabled):hover .btn-glow {
+    animation: btnshine 0.6s ease forwards;
+  }
+  @keyframes btnshine { to { transform: translateX(100%); } }
+
+  /* LOADING */
+  .loading-state {
+    display: none; text-align: center; padding: 3rem 2rem;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 20px; margin-bottom: 2rem;
+  }
+  .loading-state.show { display: block; }
+  .loader {
+    width: 48px; height: 48px; margin: 0 auto 1.25rem;
+    border-radius: 50%;
+    border: 2px solid var(--border2);
+    border-top-color: var(--accent);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-state h3 { font-family: 'Syne', sans-serif; font-size: 16px; margin-bottom: 6px; }
+  .loading-state p { font-size: 13px; color: var(--text2); }
+  .loading-steps { margin-top: 1rem; }
+  .loading-step {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--text3);
+    background: var(--bg3); border-radius: 99px;
+    padding: 5px 14px; margin: 4px;
+    animation: fadeInUp 0.4s ease both;
+  }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+  /* RESULTS */
+  .results { display: none; }
+  .results.show { display: block; animation: fadeInUp 0.5s ease; }
+
+  .result-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.25rem; flex-wrap: wrap; gap: 10px;
+  }
+  .result-header h2 {
+    font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700;
+  }
+  .result-meta {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .meta-pill {
+    font-size: 11px; font-weight: 500; padding: 4px 12px;
+    border-radius: 99px; letter-spacing: 0.03em;
+  }
+  .pill-platform { background: rgba(124,92,252,0.15); color: var(--accent2); border: 1px solid rgba(124,92,252,0.25); }
+  .pill-country { background: rgba(45,212,191,0.1); color: var(--teal); border: 1px solid rgba(45,212,191,0.2); }
+  .pill-tone { background: rgba(251,191,36,0.1); color: var(--amber); border: 1px solid rgba(251,191,36,0.2); }
+
+  .result-section {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 12px;
+    overflow: hidden;
+    animation: fadeInUp 0.4s ease both;
+  }
+  .result-section:nth-child(1) { animation-delay: 0.05s; }
+  .result-section:nth-child(2) { animation-delay: 0.1s; }
+  .result-section:nth-child(3) { animation-delay: 0.15s; }
+  .result-section:nth-child(4) { animation-delay: 0.2s; }
+
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+  }
+  .section-head-left {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-icon {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .icon-title { background: rgba(124,92,252,0.15); }
+  .icon-desc { background: rgba(45,212,191,0.12); }
+  .icon-bullets { background: rgba(251,191,36,0.12); }
+  .icon-keywords { background: rgba(251,113,133,0.12); }
+  .section-head h3 { font-size: 13px; font-weight: 500; letter-spacing: 0.02em; }
+  .section-head span { font-size: 11px; color: var(--text3); }
+
+  .copy-btn {
+    background: transparent; border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 6px 14px;
+    font-size: 12px; font-weight: 500; color: var(--text2);
+    cursor: pointer; transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .copy-btn:hover { background: var(--bg3); color: var(--text); }
+  .copy-btn.copied { color: var(--green); border-color: rgba(74,222,128,0.3); }
+
+  .section-body { padding: 16px 18px; }
+  .section-body p { font-size: 14px; line-height: 1.75; color: var(--text); }
+
+  .title-text {
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600;
+    color: var(--text); line-height: 1.5;
+  }
+  .char-count {
+    font-size: 11px; color: var(--text3); margin-top: 6px;
+  }
+  .char-count span { color: var(--teal); }
+
+  .bullets-list { list-style: none; }
+  .bullets-list li {
+    display: flex; gap: 10px; padding: 8px 0;
+    border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1.6;
+  }
+  .bullets-list li:last-child { border-bottom: none; }
+  .bullet-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent2); flex-shrink: 0; margin-top: 8px;
+  }
+
+  .keywords-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+  .keyword-tag {
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 99px; padding: 5px 14px;
+    font-size: 12px; color: var(--text2);
+    transition: all 0.15s; cursor: default;
+  }
+  .keyword-tag:hover {
+    border-color: rgba(124,92,252,0.4);
+    color: var(--accent3); background: rgba(124,92,252,0.08);
+  }
+
+  .export-row {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 1.5rem;
+  }
+  .export-btn {
+    flex: 1; min-width: 140px;
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: var(--radius); padding: 14px;
+    font-size: 13px; font-weight: 500; color: var(--text2);
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .export-btn:hover { background: var(--bg3); color: var(--text); border-color: var(--border2); }
+
+  .new-btn {
+    display: block; width: 100%; padding: 14px;
+    background: transparent; border: 1px solid var(--border2);
+    border-radius: var(--radius); cursor: pointer;
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600;
+    color: var(--text2); margin-top: 12px; transition: all 0.2s;
+  }
+  .new-btn:hover { border-color: var(--border2); color: var(--text); background: var(--bg2); }
+
+  /* HISTORY */
+  .history-section {
+    margin-top: 3rem;
+    border-top: 1px solid var(--border);
+    padding-top: 2rem;
+  }
+  .history-title {
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    color: var(--text2); margin-bottom: 1rem;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .history-list { display: flex; flex-direction: column; gap: 8px; }
+  .history-item {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; transition: all 0.2s; gap: 12px;
+  }
+  .history-item:hover { border-color: var(--border2); background: var(--bg3); }
+  .history-item-info { flex: 1; min-width: 0; }
+  .history-item-name { font-size: 14px; font-weight: 500; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-item-meta { font-size: 11px; color: var(--text3); }
+  .history-item-pills { display: flex; gap: 6px; flex-shrink: 0; }
+  .history-del { background: none; border: none; color: var(--text3); cursor: pointer; padding: 4px; font-size: 14px; transition: color 0.15s; }
+  .history-del:hover { color: var(--coral); }
+
+  /* ERROR */
+  .error-box {
+    display: none; background: rgba(251,113,133,0.08);
+    border: 1px solid rgba(251,113,133,0.2);
+    border-radius: var(--radius); padding: 16px 18px;
+    color: var(--coral); font-size: 14px; margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+  .error-box.show { display: flex; gap: 10px; align-items: flex-start; }
+
+  /* FOOTER */
+  footer {
+    text-align: center; padding: 2rem;
+    font-size: 12px; color: var(--text3);
+    border-top: 1px solid var(--border);
+    position: relative; z-index: 1;
+  }
+  footer a { color: var(--accent2); text-decoration: none; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">⚡</div>
+    ECommerce <span>AI</span>
+  </a>
+  <div class="header-badge">Powered by Claude</div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">AI SEO Listing Generator</div>
+    <h1>Generate <em>High-Ranking</em><br>Product Listings Instantly</h1>
+    <p>Apna product name likho, country aur platform choose karo — AI trending keywords use karke perfect title, description aur bullet points likh dega.</p>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-card">
+    <div class="form-group">
+      <label class="form-label">🔑 Anthropic API Key</label>
+      <div class="api-row">
+        <span class="key-icon">🔐</span>
+        <input type="password" id="apiKey" placeholder="sk-ant-api03-... (required)" />
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:-8px;margin-bottom:4px;">API key <a href="https://console.anthropic.com" target="_blank" style="color:var(--accent2);text-decoration:none;">console.anthropic.com</a> se milega — yeh browser mein store nahi hoti</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">📦 Product Name</label>
+      <div class="product-input-wrap">
+        <input type="text" id="productName" placeholder="e.g. Wireless Noise Cancelling Headphones, Leather Wallet..." />
+      </div>
+    </div>
+
+    <div class="selects-row">
+      <div>
+        <label class="form-label">🌍 Target Country</label>
+        <div class="select-wrap">
+          <select id="country">
+            <option value="USA">🇺🇸 United States (USA)</option>
+            <option value="UK">🇬🇧 United Kingdom (UK)</option>
+            <option value="Canada">🇨🇦 Canada</option>
+            <option value="Australia">🇦🇺 Australia</option>
+            <option value="Germany">🇩🇪 Germany</option>
+            <option value="UAE">🇦🇪 UAE</option>
+            <option value="Pakistan">🇵🇰 Pakistan</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="form-label">🛒 Platform</label>
+        <div class="select-wrap">
+          <select id="platform">
+            <option value="Amazon">Amazon</option>
+            <option value="eBay">eBay</option>
+            <option value="Etsy">Etsy</option>
+            <option value="Walmart">Walmart</option>
+            <option value="Shopify">Shopify Store</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">🎯 Listing Tone</label>
+      <div class="tone-grid">
+        <button class="tone-btn active" data-tone="Professional">Professional</button>
+        <button class="tone-btn" data-tone="Persuasive">Persuasive</button>
+        <button class="tone-btn" data-tone="Casual & Fun">Casual & Fun</button>
+        <button class="tone-btn" data-tone="Luxury">Luxury</button>
+        <button class="tone-btn" data-tone="Budget-Friendly">Budget-Friendly</button>
+      </div>
+    </div>
+
+    <div class="error-box" id="errorBox">
+      <span>⚠️</span>
+      <span id="errorMsg"></span>
+    </div>
+
+    <button class="generate-btn" id="generateBtn" onclick="generateListing()">
+      <div class="btn-glow"></div>
+      <span>✨</span>
+      <span>Generate SEO Listing</span>
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-state" id="loadingState">
+    <div class="loader"></div>
+    <h3>Generating your listing...</h3>
+    <p>AI trending keywords search kar raha hai aur perfect listing bana raha hai</p>
+    <div class="loading-steps" id="loadingSteps"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results" id="results">
+    <div class="result-header">
+      <h2>✅ Listing Ready</h2>
+      <div class="result-meta" id="resultMeta"></div>
+    </div>
+
+    <!-- Title -->
+    <div class="result-section">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="section-icon icon-title">📌</div>
+          <h3>SEO Title</h3>
+        </div>
+        <button class="copy-btn" onclick="copySection('titleText', this)">Copy</button>
+      </div>
+      <div class="section-body">
+        <div class="title-text" id="titleText"></div>
+        <div class="char-count">Characters: <span id="titleChars">0</span></div>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="result-section">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="section-icon icon-desc">📝</div>
+          <h3>Product Description</h3>
+        </div>
+        <button class="copy-btn" onclick="copySection('descText', this)">Copy</button>
+      </div>
+      <div class="section-body">
+        <p id="descText"></p>
+      </div>
+    </div>
+
+    <!-- Bullet Points -->
+    <div class="result-section">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="section-icon icon-bullets">⚡</div>
+          <h3>Bullet Points (Key Features)</h3>
+        </div>
+        <button class="copy-btn" onclick="copyBullets(this)">Copy</button>
+      </div>
+      <div class="section-body">
+        <ul class="bullets-list" id="bulletsList"></ul>
+      </div>
+    </div>
+
+    <!-- Keywords -->
+    <div class="result-section">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="section-icon icon-keywords">🔍</div>
+          <h3>Trending Keywords</h3>
+        </div>
+        <button class="copy-btn" onclick="copySection('keywordsRaw', this)">Copy All</button>
+      </div>
+      <div class="section-body">
+        <div class="keywords-wrap" id="keywordsWrap"></div>
+        <div id="keywordsRaw" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- Export -->
+    <div class="export-row">
+      <button class="export-btn" onclick="exportTXT()">📄 Export as TXT</button>
+      <button class="export-btn" onclick="copyAll()">📋 Copy Everything</button>
+    </div>
+    <button class="new-btn" onclick="resetForm()">+ Generate New Listing</button>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="history-section" id="historySection" style="display:none">
+    <div class="history-title">📁 Recent Listings</div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</main>
+
+<footer>
+  <p>ECommerce AI — Powered by <a href="https://anthropic.com">Anthropic Claude</a> &nbsp;|&nbsp; Har listing platform-specific SEO rules follow karta hai</p>
+</footer>
+
+<script>
+  let currentTone = 'Professional';
+  let history = JSON.parse(localStorage.getItem('ecai_history') || '[]');
+  let currentResult = null;
+
+  document.querySelectorAll('.tone-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTone = btn.dataset.tone;
+    });
+  });
+
+  function showError(msg) {
+    const box = document.getElementById('errorBox');
+    document.getElementById('errorMsg').textContent = msg;
+    box.classList.add('show');
+    setTimeout(() => box.classList.remove('show'), 6000);
+  }
+
+  function setLoading(on) {
+    document.getElementById('loadingState').classList.toggle('show', on);
+    document.getElementById('generateBtn').disabled = on;
+    if (on) {
+      document.getElementById('results').classList.remove('show');
+      const steps = ['🔍 Product research kar raha hai...', '📊 Trending keywords fetch kar raha hai...', '✍️ Listing likh raha hai...', '⚡ SEO optimize kar raha hai...'];
+      const container = document.getElementById('loadingSteps');
+      container.innerHTML = '';
+      steps.forEach((s, i) => {
+        setTimeout(() => {
+          const el = document.createElement('div');
+          el.className = 'loading-step';
+          el.textContent = s;
+          el.style.animationDelay = '0s';
+          container.appendChild(el);
+        }, i * 900);
+      });
+    }
+  }
+
+  async function generateListing() {
+    const apiKey = document.getElementById('apiKey').value.trim();
+    const product = document.getElementById('productName').value.trim();
+    const country = document.getElementById('country').value;
+    const platform = document.getElementById('platform').value;
+
+    if (!apiKey) return showError('API key enter karein — console.anthropic.com se milega');
+    if (!product) return showError('Product name likho pehle!');
+
+    setLoading(true);
+
+    const platformRules = {
+      'Amazon': 'title max 200 chars, 5 bullet points, backend keywords',
+      'eBay': 'title max 80 chars, detailed description, item specifics keywords',
+      'Etsy': 'title max 140 chars, 13 tags, handmade/vintage tone if relevant',
+      'Walmart': 'title max 75 chars, short description, SEO-rich keywords',
+      'Shopify': 'SEO meta title max 60 chars, rich HTML description suitable, long-tail keywords'
+    };
+
+    const prompt = `You are an expert eCommerce SEO specialist. Generate a complete, high-converting product listing for:
+
+Product: ${product}
+Target Country: ${country}
+Platform: ${platform}
+Tone: ${currentTone}
+Platform Rules: ${platformRules[platform]}
+
+Research and use the most trending, high-search-volume keywords for this product in ${country} on ${platform}.
+
+Respond ONLY with valid JSON, no markdown, no explanation:
+{
+  "title": "SEO optimized title following ${platform} rules",
+  "description": "2-3 paragraph compelling product description with natural keyword integration, ${currentTone} tone, targeting ${country} buyers",
+  "bullets": ["bullet 1 - start with capital benefit keyword", "bullet 2", "bullet 3", "bullet 4", "bullet 5"],
+  "keywords": ["keyword1", "keyword2", "keyword3", "keyword4", "keyword5", "keyword6", "keyword7", "keyword8", "keyword9", "keyword10", "keyword11", "keyword12", "keyword13", "keyword14", "keyword15"]
+}`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1500,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error?.message || `API Error: ${res.status}`);
+      }
+
+      const data = await res.json();
+      const text = data.content[0].text.trim();
+      const clean = text.replace(/```json|```/g, '').trim();
+      const result = JSON.parse(clean);
+      result.product = product;
+      result.country = country;
+      result.platform = platform;
+      result.tone = currentTone;
+      result.date = new Date().toLocaleString();
+
+      currentResult = result;
+      renderResult(result);
+      saveHistory(result);
+      setLoading(false);
+
+    } catch (e) {
+      setLoading(false);
+      showError(e.message || 'Kuch error aaya — API key check karein ya dobara try karein');
+    }
+  }
+
+  function renderResult(r) {
+    document.getElementById('results').classList.add('show');
+
+    const meta = document.getElementById('resultMeta');
+    meta.innerHTML = `
+      <span class="meta-pill pill-platform">${r.platform}</span>
+      <span class="meta-pill pill-country">${r.country}</span>
+      <span class="meta-pill pill-tone">${r.tone}</span>
+    `;
+
+    document.getElementById('titleText').textContent = r.title;
+    document.getElementById('titleChars').textContent = r.title.length;
+    document.getElementById('descText').textContent = r.description;
+
+    const ul = document.getElementById('bulletsList');
+    ul.innerHTML = '';
+    r.bullets.forEach(b => {
+      ul.innerHTML += `<li><div class="bullet-dot"></div><span>${b}</span></li>`;
+    });
+
+    const kw = document.getElementById('keywordsWrap');
+    kw.innerHTML = '';
+    r.keywords.forEach(k => {
+      kw.innerHTML += `<span class="keyword-tag">${k}</span>`;
+    });
+    document.getElementById('keywordsRaw').textContent = r.keywords.join(', ');
+
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function copySection(id, btn) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✓ Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  function copyBullets(btn) {
+    const items = document.querySelectorAll('#bulletsList li span');
+    const text = Array.from(items).map((el, i) => `• ${el.textContent}`).join('\n');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✓ Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  function copyAll() {
+    if (!currentResult) return;
+    const r = currentResult;
+    const bullets = r.bullets.map(b => `• ${b}`).join('\n');
+    const text = `=== ECOMMERCE AI — PRODUCT LISTING ===
+Product: ${r.product} | Platform: ${r.platform} | Country: ${r.country}
+
+📌 TITLE:
+${r.title}
+
+📝 DESCRIPTION:
+${r.description}
+
+⚡ BULLET POINTS:
+${bullets}
+
+🔍 KEYWORDS:
+${r.keywords.join(', ')}
+
+Generated: ${r.date}
+===================================`;
+    navigator.clipboard.writeText(text).then(() => alert('✅ Puri listing copy ho gayi!'));
+  }
+
+  function exportTXT() {
+    if (!currentResult) return;
+    const r = currentResult;
+    const bullets = r.bullets.map(b => `• ${b}`).join('\n');
+    const text = `ECOMMERCE AI — PRODUCT LISTING\n${'='.repeat(40)}\nProduct: ${r.product}\nPlatform: ${r.platform}\nCountry: ${r.country}\nGenerated: ${r.date}\n\nTITLE:\n${r.title}\n\nDESCRIPTION:\n${r.description}\n\nBULLET POINTS:\n${bullets}\n\nKEYWORDS:\n${r.keywords.join(', ')}`;
+    const blob = new Blob([text], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${r.product.replace(/\s+/g, '_')}_${r.platform}_listing.txt`;
+    a.click();
+  }
+
+  function resetForm() {
+    document.getElementById('results').classList.remove('show');
+    document.getElementById('productName').value = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function saveHistory(r) {
+    history.unshift({ product: r.product, platform: r.platform, country: r.country, date: r.date, data: r });
+    if (history.length > 10) history = history.slice(0, 10);
+    localStorage.setItem('ecai_history', JSON.stringify(history));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    if (history.length === 0) { document.getElementById('historySection').style.display = 'none'; return; }
+    document.getElementById('historySection').style.display = 'block';
+    const list = document.getElementById('historyList');
+    list.innerHTML = '';
+    history.forEach((item, i) => {
+      list.innerHTML += `
+        <div class="history-item" onclick="loadHistory(${i})">
+          <div class="history-item-info">
+            <div class="history-item-name">${item.product}</div>
+            <div class="history-item-meta">${item.date}</div>
+          </div>
+          <div class="history-item-pills">
+            <span class="meta-pill pill-platform" style="font-size:10px;padding:3px 10px">${item.platform}</span>
+            <span class="meta-pill pill-country" style="font-size:10px;padding:3px 10px">${item.country}</span>
+          </div>
+          <button class="history-del" onclick="event.stopPropagation(); deleteHistory(${i})">✕</button>
+        </div>`;
+    });
+  }
+
+  function loadHistory(i) {
+    currentResult = history[i].data;
+    renderResult(currentResult);
+  }
+
+  function deleteHistory(i) {
+    history.splice(i, 1);
+    localStorage.setItem('ecai_history', JSON.stringify(history));
+    renderHistory();
+  }
+
+  renderHistory();
+</script>
+</body>
+</html>
